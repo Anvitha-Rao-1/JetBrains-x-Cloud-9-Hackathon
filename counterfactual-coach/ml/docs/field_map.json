@@ -1,0 +1,116 @@
+{
+  "source": "stl-hackathon-2026-grid-starter (GRID), VALORANT only",
+  "grain": "one row per (game_id, round_number, team_id)",
+  "corpus": {
+    "rows": 14130,
+    "rounds": 7065,
+    "series": 150,
+    "games": 351,
+    "series_available": 857
+  },
+  "maps": [
+    "abyss",
+    "ascent",
+    "bind",
+    "fracture",
+    "haven",
+    "icebox",
+    "lotus",
+    "pearl",
+    "split"
+  ],
+  "base_rates": {
+    "round_win": 0.4994,
+    "win_given_first_blood": 0.7139,
+    "win_without_first_blood": 0.2858,
+    "attacker_plant_rate": 0.6917,
+    "win_given_plant": 0.7082
+  },
+  "contract_fields": {
+    "map": {
+      "claim_label": "observed",
+      "source": "game.map.name / meta/games.csv"
+    },
+    "round_number": {
+      "claim_label": "observed",
+      "source": "round segment sequenceNumber"
+    },
+    "team": {
+      "claim_label": "observed",
+      "source": "team id + name, stable across the series"
+    },
+    "players": {
+      "claim_label": "observed",
+      "source": "meta/rosters.csv, agent per player per game"
+    },
+    "side": {
+      "claim_label": "observed",
+      "source": "team.side = attacker / defender"
+    },
+    "economy": {
+      "claim_label": "observed",
+      "source": "team money / loadoutValue / netWorth at round-start full state"
+    },
+    "economy_bucket": {
+      "claim_label": "inferred",
+      "source": "netWorth thresholds, heuristic; confounded by pistol rounds"
+    },
+    "positions": {
+      "claim_label": "observed",
+      "source": "player.position {x,y} cm, ~5/sec (1/sec VCT Americas 2025)"
+    },
+    "utility_usage": {
+      "claim_label": "observed",
+      "source": "player-used-ability events + abilities[] charges"
+    },
+    "outcome": {
+      "claim_label": "observed",
+      "source": "round segment team.won + winType"
+    },
+    "tactic_intent": {
+      "claim_label": "unknown",
+      "source": "not recorded anywhere in the feed"
+    }
+  },
+  "columns": [
+    "series_id",
+    "game_id",
+    "game_number",
+    "map",
+    "round_number",
+    "round_finished",
+    "team_id",
+    "team_name",
+    "side",
+    "opponent_team_id",
+    "opponent_name",
+    "money_start",
+    "loadout_start",
+    "networth_start",
+    "opp_loadout_start",
+    "opp_networth_start",
+    "economy_bucket",
+    "opp_economy_bucket",
+    "economy_delta",
+    "score_before",
+    "opp_score_before",
+    "agents",
+    "opp_agents",
+    "ult_points_start",
+    "won",
+    "win_type",
+    "first_kill",
+    "planted",
+    "exploded",
+    "defused",
+    "orb_captured",
+    "kills",
+    "deaths",
+    "damage_dealt",
+    "damage_taken",
+    "headshots",
+    "event",
+    "stage",
+    "scheduled_start"
+  ]
+}
