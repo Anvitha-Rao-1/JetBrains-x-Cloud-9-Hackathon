@@ -19,3 +19,16 @@ python-dotenv>=1.0
 
 # Nice-to-have: progress bars when walking large dataset dirs
 tqdm>=4.66
+
+# Serving the two Person C endpoints (ml/src/api.py). Person A's backend
+# already pins these; listed here so ml/ can be run standalone.
+fastapi>=0.115
+pydantic>=2.9
+uvicorn[standard]>=0.30
+
+# Persisting the trained model
+joblib>=1.4
+
+# Optional: LLM summaries for /explain. Without a key the endpoint falls
+# back to a deterministic summary, so this is not required.
+anthropic>=0.40
