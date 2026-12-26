@@ -1,0 +1,86 @@
+{
+  "rows": 14130,
+  "games": 351,
+  "train_rows": 10650,
+  "test_rows": 3480,
+  "train_base_rate": 0.4992,
+  "test_base_rate": 0.5,
+  "base_brier": 0.25,
+  "features": [
+    "economy_delta",
+    "score_diff",
+    "round_number",
+    "ult_points_start",
+    "economy_bucket_ord",
+    "opp_economy_bucket_ord",
+    "is_attacker"
+  ],
+  "results": [
+    {
+      "name": "baseline_majority",
+      "n_train": 10650,
+      "n_test": 3480,
+      "accuracy": 0.5,
+      "roc_auc": 0.5,
+      "brier": 0.25,
+      "log_loss": 0.6931,
+      "brier_skill_vs_base": 0.0
+    },
+    {
+      "name": "logistic_regression",
+      "n_train": 10650,
+      "n_test": 3480,
+      "accuracy": 0.6405,
+      "roc_auc": 0.677,
+      "brier": 0.2271,
+      "log_loss": 0.6461,
+      "brier_skill_vs_base": 0.0914
+    },
+    {
+      "name": "gradient_boosting",
+      "n_train": 10650,
+      "n_test": 3480,
+      "accuracy": 0.6313,
+      "roc_auc": 0.6993,
+      "brier": 0.2194,
+      "log_loss": 0.628,
+      "brier_skill_vs_base": 0.1225
+    }
+  ],
+  "best_model": "gradient_boosting",
+  "logistic_coefficients": {
+    "opp_economy_bucket_ord": -0.3504,
+    "economy_bucket_ord": 0.2876,
+    "score_diff": 0.1307,
+    "economy_delta": 0.1211,
+    "ult_points_start": 0.0728,
+    "round_number": -0.0062,
+    "is_attacker": 0.0019
+  },
+  "calibration": {
+    "mean_predicted": [
+      0.1867,
+      0.3451,
+      0.4346,
+      0.4646,
+      0.4832,
+      0.5056,
+      0.5267,
+      0.5644,
+      0.6724,
+      0.8081
+    ],
+    "fraction_positive": [
+      0.192,
+      0.2672,
+      0.4205,
+      0.4413,
+      0.5326,
+      0.4926,
+      0.5132,
+      0.5921,
+      0.7654,
+      0.7902
+    ]
+  }
+}

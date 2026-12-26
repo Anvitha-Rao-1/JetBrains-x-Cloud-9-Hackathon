@@ -1,4 +1,4 @@
-# Operating systems
+﻿# Operating systems
 .DS_Store
 Thumbs.db
 Desktop.ini
@@ -62,3 +62,34 @@ coverage/
 .ipynb_checkpoints/
 mlruns/
 wandb/
+# ---------------------------------------------------------------------------
+# Sky's The Limit 2026 hackathon data (GRID / VALORANT): LICENSED.
+# The license forbids committing the data OR anything derived from it that
+# contains it (decompressed .jsonl, parquet/csv extracts, databases, caches).
+# Committing it is redistribution, even to a private repo, and git history
+# keeps it forever. The data is cloned OUTSIDE this repo; only the path to it
+# lives in counterfactual-coach/ml/.env, which is ignored above.
+# ---------------------------------------------------------------------------
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.ndjson
+*.parquet
+*.feather
+*.sqlite
+*.sqlite3
+*.duckdb
+*.csv.gz
+*.zip
+*.7z
+*.tar.gz
+
+# Anything written under ml/data or ml/outputs is derived from that data.
+# Ignore the CONTENTS but keep the empty folders via .gitkeep.
+counterfactual-coach/ml/data/**
+counterfactual-coach/ml/outputs/**
+!counterfactual-coach/ml/data/
+!counterfactual-coach/ml/data/raw/
+!counterfactual-coach/ml/data/processed/
+!counterfactual-coach/ml/outputs/
+!**/.gitkeep

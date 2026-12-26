@@ -1,0 +1,58 @@
+[
+  {
+    "config": "v1_features_two_row",
+    "n_features": 7,
+    "n": 2556,
+    "accuracy": 0.6275,
+    "roc_auc": 0.7018,
+    "brier": 0.2169,
+    "brier_skill": 0.1326,
+    "ece": 0.0284,
+    "precision": 0.6352,
+    "recall": 0.5994,
+    "threshold": 0.5,
+    "calibrator": "none"
+  },
+  {
+    "config": "v2_features_two_row",
+    "n_features": 34,
+    "n": 2556,
+    "accuracy": 0.6365,
+    "roc_auc": 0.7113,
+    "brier": 0.2148,
+    "brier_skill": 0.1408,
+    "ece": 0.0313,
+    "precision": 0.6772,
+    "recall": 0.5219,
+    "threshold": 0.53,
+    "calibrator": "none"
+  },
+  {
+    "config": "v1_features_symmetric",
+    "n_features": 7,
+    "n": 1278,
+    "accuracy": 0.6369,
+    "roc_auc": 0.6983,
+    "brier": 0.2211,
+    "brier_skill": 0.1154,
+    "ece": 0.0471,
+    "precision": 0.6709,
+    "recall": 0.5104,
+    "threshold": 0.51,
+    "calibrator": "isotonic"
+  },
+  {
+    "config": "v2_full",
+    "n_features": 34,
+    "n": 1278,
+    "accuracy": 0.6487,
+    "roc_auc": 0.7177,
+    "brier": 0.2154,
+    "brier_skill": 0.1381,
+    "ece": 0.044,
+    "precision": 0.6673,
+    "recall": 0.5662,
+    "threshold": 0.52,
+    "calibrator": "isotonic"
+  }
+]

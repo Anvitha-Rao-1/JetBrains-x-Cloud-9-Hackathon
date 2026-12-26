@@ -1,0 +1,244 @@
+{
+  "corpus": "rounds_150",
+  "seed": 42,
+  "rounds_total": 7057,
+  "rounds_dropped": 8,
+  "split_report": [
+    {
+      "split": "train",
+      "series": 90,
+      "games": 218,
+      "rounds": 4441,
+      "maps": 9,
+      "win_rate": 0.499
+    },
+    {
+      "split": "validation",
+      "series": 30,
+      "games": 66,
+      "rounds": 1338,
+      "maps": 9,
+      "win_rate": 0.4978
+    },
+    {
+      "split": "test",
+      "series": 30,
+      "games": 67,
+      "rounds": 1278,
+      "maps": 9,
+      "win_rate": 0.4906
+    }
+  ],
+  "map_coverage": {
+    "haven": {
+      "train": 990,
+      "validation": 254,
+      "test": 248,
+      "total": 1492
+    },
+    "lotus": {
+      "train": 849,
+      "validation": 287,
+      "test": 207,
+      "total": 1343
+    },
+    "split": {
+      "train": 597,
+      "validation": 170,
+      "test": 200,
+      "total": 967
+    },
+    "pearl": {
+      "train": 575,
+      "validation": 162,
+      "test": 188,
+      "total": 925
+    },
+    "fracture": {
+      "train": 476,
+      "validation": 173,
+      "test": 125,
+      "total": 774
+    },
+    "icebox": {
+      "train": 380,
+      "validation": 92,
+      "test": 71,
+      "total": 543
+    },
+    "ascent": {
+      "train": 231,
+      "validation": 51,
+      "test": 86,
+      "total": 368
+    },
+    "bind": {
+      "train": 188,
+      "validation": 110,
+      "test": 66,
+      "total": 364
+    },
+    "abyss": {
+      "train": 155,
+      "validation": 39,
+      "test": 87,
+      "total": 281
+    }
+  },
+  "disjoint": {
+    "series_in_train_and_val": 0,
+    "series_in_train_and_test": 0,
+    "series_in_val_and_test": 0
+  },
+  "cv_table": [
+    {
+      "model": "random_forest",
+      "auc_mean": 0.685,
+      "auc_sd": 0.0166,
+      "brier_mean": 0.2231,
+      "brier_sd": 0.004,
+      "fit_seconds": 7.6
+    },
+    {
+      "model": "logistic_regression",
+      "auc_mean": 0.6816,
+      "auc_sd": 0.0162,
+      "brier_mean": 0.2234,
+      "brier_sd": 0.0043,
+      "fit_seconds": 0.2
+    },
+    {
+      "model": "catboost",
+      "auc_mean": 0.6805,
+      "auc_sd": 0.0195,
+      "brier_mean": 0.2234,
+      "brier_sd": 0.0054,
+      "fit_seconds": 6.3
+    },
+    {
+      "model": "xgboost",
+      "auc_mean": 0.6724,
+      "auc_sd": 0.0173,
+      "brier_mean": 0.2257,
+      "brier_sd": 0.0052,
+      "fit_seconds": 6.0
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "auc_mean": 0.6696,
+      "auc_sd": 0.0204,
+      "brier_mean": 0.2258,
+      "brier_sd": 0.0058,
+      "fit_seconds": 4.8
+    },
+    {
+      "model": "lightgbm",
+      "auc_mean": 0.6694,
+      "auc_sd": 0.0175,
+      "brier_mean": 0.2271,
+      "brier_sd": 0.0058,
+      "fit_seconds": 2.8
+    },
+    {
+      "model": "baseline_prior",
+      "auc_mean": 0.5,
+      "auc_sd": 0.0,
+      "brier_mean": 0.25,
+      "brier_sd": 0.0,
+      "fit_seconds": 0.1
+    }
+  ],
+  "winner": "random_forest",
+  "calibration_scores": {
+    "none": {
+      "brier": 0.2239,
+      "ece": 0.046
+    },
+    "platt": {
+      "brier": 0.2244,
+      "ece": 0.0518
+    },
+    "isotonic": {
+      "brier": 0.2211,
+      "ece": 0.0415
+    }
+  },
+  "calibrator": "isotonic",
+  "threshold": 0.44,
+  "test_metrics": {
+    "n": 1278,
+    "base_rate": 0.4906,
+    "threshold": 0.44,
+    "accuracy": 0.6487,
+    "roc_auc": 0.7218,
+    "brier": 0.2124,
+    "brier_skill": 0.1502,
+    "log_loss": 0.6213,
+    "precision": 0.6035,
+    "recall": 0.8278,
+    "tn": 310,
+    "fp": 341,
+    "fn": 108,
+    "tp": 519
+  },
+  "test_metrics_at_half": {
+    "n": 1278,
+    "base_rate": 0.4906,
+    "threshold": 0.5,
+    "accuracy": 0.6588,
+    "roc_auc": 0.7218,
+    "brier": 0.2124,
+    "brier_skill": 0.1502,
+    "log_loss": 0.6213,
+    "precision": 0.6347,
+    "recall": 0.7177,
+    "tn": 392,
+    "fp": 259,
+    "fn": 177,
+    "tp": 450
+  },
+  "test_ece": 0.0361,
+  "symmetry": {
+    "mean_sum": 1.0,
+    "std_sum": 0.0,
+    "max_abs_error": 0.0,
+    "rounds_off_by_gt_0.01": 0,
+    "exact": true
+  },
+  "features": [
+    "networth_delta",
+    "networth_log_ratio",
+    "loadout_delta",
+    "score_diff",
+    "ult_delta",
+    "side_sign",
+    "duelist_delta",
+    "initiator_delta",
+    "controller_delta",
+    "sentinel_delta",
+    "match_point_delta",
+    "round_number",
+    "is_pistol",
+    "round_phase",
+    "total_networth",
+    "snapshot_missing",
+    "map_abyss",
+    "sx_map_abyss",
+    "map_ascent",
+    "sx_map_ascent",
+    "map_bind",
+    "sx_map_bind",
+    "map_fracture",
+    "sx_map_fracture",
+    "map_haven",
+    "sx_map_haven",
+    "map_icebox",
+    "sx_map_icebox",
+    "map_lotus",
+    "sx_map_lotus",
+    "map_pearl",
+    "sx_map_pearl",
+    "map_split",
+    "sx_map_split"
+  ]
+}
