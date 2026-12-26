@@ -35,6 +35,10 @@ eggs/
 .mypy_cache/
 .pyre/
 .ruff_cache/
+*.csv
+*.parquet
+*.pkl
+*.joblib
 .tox/
 .nox/
 htmlcov/
