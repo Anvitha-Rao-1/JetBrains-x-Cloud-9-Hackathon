@@ -198,6 +198,10 @@ def extract_rounds(path: Path | str, series_id: str | None = None) -> list[dict[
             if len(teams) != 2:
                 continue
             econ = starts.get(gid, {}).get(rno, {})
+            # No round-start full state was emitted for this round, so its
+            # economy is genuinely unknown. Flag it rather than imputing a
+            # zero, which would silently assert "even economy".
+            snapshot_missing = not econ
             for own, opp in ((teams[0], teams[1]), (teams[1], teams[0])):
                 tid, oid = str(own.get("id")), str(opp.get("id"))
                 e_own, e_opp = econ.get(tid, {}), econ.get(oid, {})
@@ -234,6 +238,8 @@ def extract_rounds(path: Path | str, series_id: str | None = None) -> list[dict[
                         "agents": e_own.get("agents"),
                         "opp_agents": e_opp.get("agents"),
                         "ult_points_start": e_own.get("ult_points"),
+                        "opp_ult_points_start": e_opp.get("ult_points"),
+                        "snapshot_missing": snapshot_missing,
                         # outcome
                         "won": own.get("won"),
                         "win_type": own.get("winType") or None,
