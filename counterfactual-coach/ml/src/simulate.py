@@ -73,6 +73,7 @@ def simulate(
     runs: int = 1000,
     seed: int = 42,
     model_draws: int = 200,
+    predictor=None,
 ) -> SimulationResult:
     """Run the round `runs` times and report the distribution.
 
@@ -80,12 +81,14 @@ def simulate(
     uncertainty, and the raw sampled win rate.
     """
     rng = np.random.default_rng(seed)
+    # predictor turns a RoundQuery into a probability. The default is the v1
+    # seven-feature builder; the frozen v3 model passes its own, because its
+    # 22 columns are not the ones RoundQuery alone describes.
+    predict = predictor or (lambda q: model_mod.predict_proba(pipe, q))
 
-    point = model_mod.predict_proba(pipe, query)
+    point = predict(query)
 
-    probs = np.array(
-        [model_mod.predict_proba(pipe, _jittered(query, rng)) for _ in range(model_draws)]
-    )
+    probs = np.array([predict(_jittered(query, rng)) for _ in range(model_draws)])
     model_sd = float(probs.std())
 
     # Outcome sampling: draw a probability from the model's own spread, then
@@ -106,15 +109,15 @@ def simulate(
 
 
 def compare(pipe, original: RoundQuery, counterfactual: RoundQuery,
-            runs: int = 1000, seed: int = 42) -> dict:
+            runs: int = 1000, seed: int = 42, predictor=None) -> dict:
     """Simulate both branches and report whether they are distinguishable.
 
     `separable` is the honest headline. If the original probability sits
     inside the counterfactual's range, the simulation cannot tell the two
     decisions apart, however different the point estimates look.
     """
-    a = simulate(pipe, original, runs=runs, seed=seed)
-    b = simulate(pipe, counterfactual, runs=runs, seed=seed + 1)
+    a = simulate(pipe, original, runs=runs, seed=seed, predictor=predictor)
+    b = simulate(pipe, counterfactual, runs=runs, seed=seed + 1, predictor=predictor)
     separable = not (b.ci_low <= a.win_probability <= b.ci_high)
     return {
         "original_win_probability": a.win_probability,
