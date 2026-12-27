@@ -87,6 +87,98 @@ def supplement_path(series_id: str | int) -> Path:
     return supplements_dir() / f"{series_id}.jsonl.zst"
 
 
+# ---------------------------------------------------------------------------
+# data mode: which corpus the API serves
+# ---------------------------------------------------------------------------
+# "real"      the GRID corpus. Licensed, local only, never deployed.
+# "synthetic" generated rounds built from published aggregates. This is what
+#             a PUBLIC instance serves, because returning real rounds - which
+#             is what /patterns/search does, naming the match each came from -
+#             would redistribute the dataset.
+VALID_MODES = ("real", "synthetic")
+
+# Series-id prefixes the synthetic generator produces. Anything else in a
+# corpus served in synthetic mode means the wrong file is mounted.
+SYNTHETIC_PREFIXES = ("SYN", "TRN", "VAL", "TST")
+
+
+class UnsafeDeployment(RuntimeError):
+    """Raised instead of quietly serving licensed data."""
+
+
+def require_explicit_mode() -> bool:
+    """Deployments set CFC_REQUIRE_EXPLICIT_MODE=1.
+
+    The default of `real` is right for a laptop and wrong for a server: a
+    missing env var would silently publish the licensed GRID corpus. With
+    this flag set the mode must be named, so the failure is a crash at
+    startup rather than a licence breach nobody notices.
+    """
+    return (os.getenv("CFC_REQUIRE_EXPLICIT_MODE") or "").strip().lower() in (
+        "1", "true", "yes", "on")
+
+
+def data_mode() -> str:
+    raw = os.getenv("CFC_DATA_MODE")
+    if raw is None or not raw.strip():
+        if require_explicit_mode():
+            raise UnsafeDeployment(
+                "CFC_DATA_MODE is not set and CFC_REQUIRE_EXPLICIT_MODE is on. "
+                "Refusing to default to 'real', which would serve licensed "
+                "GRID data. Set CFC_DATA_MODE=synthetic for a public "
+                "deployment, or real for local work."
+            )
+        return "real"
+    mode = raw.strip().lower()
+    if mode not in VALID_MODES:
+        # Never fall back: an unrecognised mode is a configuration error,
+        # and guessing 'real' here is exactly the accident this prevents.
+        raise ValueError(
+            f"CFC_DATA_MODE is {mode!r}; expected one of {VALID_MODES}"
+        )
+    return mode
+
+
+def assert_corpus_matches_mode(series_ids) -> None:
+    """Fail closed if a corpus does not match the declared mode.
+
+    In synthetic mode every series id must carry a synthetic prefix. This
+    catches a mislabelled, swapped or stale parquet before any row of it
+    reaches a response.
+    """
+    if data_mode() != "synthetic":
+        return
+    import pandas as pd
+
+    s = pd.Series(list(series_ids)).astype(str)
+    bad = s[~s.str.startswith(SYNTHETIC_PREFIXES)]
+    if len(bad):
+        raise UnsafeDeployment(
+            "synthetic mode is active but the corpus holds "
+            f"{bad.nunique()} series whose ids are not synthetic "
+            f"(e.g. {sorted(bad.unique())[:3]}). Expected prefixes "
+            f"{SYNTHETIC_PREFIXES}. Refusing to serve it."
+        )
+
+
+def is_public() -> bool:
+    return data_mode() == "synthetic"
+
+
+def corpus_path() -> Path:
+    """The round corpus the API should load, decided by CFC_DATA_MODE."""
+    if data_mode() == "synthetic":
+        return PROCESSED_DIR / "rounds_synthetic.parquet"
+    name = os.getenv("CFC_CORPUS") or "rounds_857"
+    return PROCESSED_DIR / f"{name}.parquet"
+
+
+def model_path() -> Path:
+    if data_mode() == "synthetic":
+        return OUTPUTS_DIR / "round_win_model_synthetic.joblib"
+    return OUTPUTS_DIR / "round_win_model.joblib"
+
+
 def summary() -> dict[str, object]:
     """Printable config snapshot. Reports key PRESENCE, never key values."""
     try:
@@ -103,4 +195,7 @@ def summary() -> dict[str, object]:
         "supplements": len(list(supplements_dir().glob("*.zst"))) if exists else 0,
         "meta_tables": sorted(p.name for p in meta_dir().glob("*.csv")) if exists else [],
         "anthropic_api_key_set": bool(os.getenv("ANTHROPIC_API_KEY")),
+        "data_mode": data_mode(),
+        "corpus_path": str(corpus_path()),
+        "corpus_built": corpus_path().exists(),
     }

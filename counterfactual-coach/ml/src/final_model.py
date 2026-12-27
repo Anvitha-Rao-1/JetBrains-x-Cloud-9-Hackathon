@@ -49,6 +49,70 @@ def frozen_features(X: pd.DataFrame, base_cols: list[str]) -> list[str]:
     return ex.configs(X, base_cols)["base+A+D"]
 
 
+# Columns the frozen model expects, in order. Kept here rather than derived
+# from a corpus so serving does not need the corpus loaded.
+FROZEN_COLUMNS = [
+    "networth_delta", "networth_log_ratio", "loadout_delta", "score_diff",
+    "ult_delta", "side_sign", "match_point_delta", "round_number",
+    "is_pistol", "round_phase", "total_networth", "snapshot_missing",
+    "elo_delta", "map_elo_delta", "elo_games_min",
+    "prev_won_delta", "prev2_won_delta", "streak_delta", "pistol_won_delta",
+    "is_second_half", "is_overtime", "is_bonus_round",
+]
+
+
+def feature_row(state) -> pd.DataFrame:
+    """One row of the 22 frozen features from a RoundQuery or a dict.
+
+    Context the caller does not supply (Elo, previous-round state) defaults
+    to neutral, which is the honest reading of "unknown" for a hand-edited
+    scenario: no team-strength advantage, no momentum either way.
+    """
+    def val(k, d=0.0):
+        v = state.get(k, d) if isinstance(state, dict) else getattr(state, k, d)
+        return d if v is None else float(v)
+
+    side = (state.get("side") if isinstance(state, dict) else getattr(state, "side", "attacker")) or "attacker"
+    rno = val("round_number", 13.0)
+    nw_delta = val("networth_delta", val("economy_delta"))
+    total_nw = val("total_networth", 50000.0)
+    own_nw = max(1.0, (total_nw + nw_delta) / 2.0)
+    opp_nw = max(1.0, (total_nw - nw_delta) / 2.0)
+    score_diff = val("score_diff")
+
+    row = {
+        "networth_delta": nw_delta,
+        "networth_log_ratio": float(np.log(own_nw) - np.log(opp_nw)),
+        "loadout_delta": val("loadout_delta", nw_delta * 0.25),
+        "score_diff": score_diff,
+        "ult_delta": val("ult_delta", val("ult_points_start") - val("opp_ult_points_start")),
+        "side_sign": 1.0 if str(side).lower() == "attacker" else -1.0,
+        "match_point_delta": val("match_point_delta"),
+        "round_number": rno,
+        "is_pistol": 1.0 if rno in (1.0, 13.0) else 0.0,
+        "round_phase": (0.0 if rno in (1.0, 13.0) else 1.0 if rno <= 6
+                        else 2.0 if rno <= 18 else 3.0 if rno <= 24 else 4.0),
+        "total_networth": total_nw,
+        "snapshot_missing": 0.0,
+        "elo_delta": val("elo_delta"),
+        "map_elo_delta": val("map_elo_delta"),
+        "elo_games_min": val("elo_games_min"),
+        "prev_won_delta": val("prev_won_delta"),
+        "prev2_won_delta": val("prev2_won_delta"),
+        "streak_delta": val("streak_delta"),
+        "pistol_won_delta": val("pistol_won_delta"),
+        "is_second_half": 1.0 if 12 < rno <= 24 else 0.0,
+        "is_overtime": 1.0 if rno > 24 else 0.0,
+        "is_bonus_round": 1.0 if rno in (2.0, 14.0) else 0.0,
+    }
+    return pd.DataFrame([[row[c] for c in FROZEN_COLUMNS]], columns=FROZEN_COLUMNS)
+
+
+def predict_proba(model, state) -> float:
+    """Win probability for one scenario, using the frozen feature set."""
+    return float(model.predict_proba(feature_row(state))[0, 1])
+
+
 # ---------------------------------------------------------------------------
 # (3) train-versus-validation reporting. Never touches the test set.
 # ---------------------------------------------------------------------------
